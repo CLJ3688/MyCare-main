@@ -1,0 +1,65 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="csrf-token" content="{{ csrf_token() }}">
+  <meta name="description" content="MyCare 提供長照 3.0 政策資訊、照護指引與個人化諮詢服務。">
+  <title>{% block title %}MyCare 長照資訊導引{% endblock %}</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='vendor/bootstrap/css/bootstrap.min.css') }}">
+  <link rel="stylesheet" href="{{ url_for('static', filename='vendor/sweetalert2/sweetalert2.min.css') }}">
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/app.css') }}">
+  {% block styles %}{% endblock %}
+</head>
+<body class="{% block body_class %}{% endblock %}">
+  <a class="skip-link" href="#main-content">跳至主要內容</a>
+  <nav class="navbar navbar-expand-lg site-nav" aria-label="主要導覽">
+    <div class="container">
+      <a class="navbar-brand brand-lockup" href="{{ url_for('public.home') }}">
+        <span class="brand-mark" aria-hidden="true">M</span>
+        <span><strong>MyCare</strong><small>長照 3.0 資訊導引</small></span>
+      </a>
+      <button class="navbar-toggler" type="button" data-bs-toggle="collapse"
+              data-bs-target="#mainNav" aria-controls="mainNav"
+              aria-expanded="false" aria-label="開啟導覽選單">
+        <span class="navbar-toggler-icon"></span>
+      </button>
+      <div class="collapse navbar-collapse" id="mainNav">
+        <ul class="navbar-nav ms-auto align-items-lg-center gap-lg-2">
+          <li class="nav-item"><a class="nav-link" href="{{ url_for('public.about') }}">關於服務</a></li>
+          {% if g.current_user %}
+            <li class="nav-item"><a class="nav-link" href="{{ url_for('public.chat') }}">照護諮詢</a></li>
+            {% if g.current_user.role in ['content_admin', 'system_admin'] %}
+              <li class="nav-item"><a class="nav-link" href="{{ url_for('public.admin') }}">管理後台</a></li>
+            {% endif %}
+            <li class="nav-item"><a class="nav-link" href="{{ url_for('public.profile') }}">個人資料</a></li>
+            <li class="nav-item"><button class="btn btn-outline-care" id="logout-button" type="button">登出</button></li>
+          {% else %}
+            <li class="nav-item"><a class="nav-link" href="{{ url_for('public.login_page') }}">登入</a></li>
+            <li class="nav-item"><a class="btn btn-care" href="{{ url_for('public.register_page') }}">建立帳號</a></li>
+          {% endif %}
+        </ul>
+      </div>
+    </div>
+  </nav>
+
+  <main id="main-content">{% block content %}{% endblock %}</main>
+
+  {% block footer %}
+    <footer class="site-footer">
+      <div class="container d-flex flex-column flex-md-row justify-content-between gap-3">
+        <p class="mb-0">MyCare 提供長照資訊導引，重要照護與醫療決策仍請洽詢專業人員。</p>
+        <div><a href="{{ url_for('public.privacy') }}">隱私權政策</a><span aria-hidden="true"> / </span><a href="{{ url_for('public.terms') }}">使用條款</a></div>
+      </div>
+    </footer>
+  {% endblock %}
+
+  <script src="{{ url_for('static', filename='vendor/bootstrap/js/bootstrap.bundle.min.js') }}"></script>
+  <script src="{{ url_for('static', filename='vendor/vue/vue.global.prod.js') }}"></script>
+  <script src="{{ url_for('static', filename='vendor/axios/axios.min.js') }}"></script>
+  <script src="{{ url_for('static', filename='vendor/sweetalert2/sweetalert2.all.min.js') }}"></script>
+  <script src="{{ url_for('static', filename='js/shared/http.js') }}"></script>
+  <script src="{{ url_for('static', filename='js/app.js') }}"></script>
+  {% block scripts %}{% endblock %}
+</body>
+</html>

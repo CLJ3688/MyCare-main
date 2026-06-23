@@ -1,0 +1,75 @@
+{% extends "layouts/base.html" %}
+{% block title %}照護諮詢｜MyCare{% endblock %}
+{% block body_class %}chat-page{% endblock %}
+{% block footer %}{% endblock %}
+{% block styles %}<link rel="stylesheet" href="{{ url_for('static', filename='css/pages/chat.css') }}">{% endblock %}
+{% block content %}
+<div id="chat-app" class="chat-shell" data-conversation-id="{{ conversation_id or '' }}">
+  <aside class="chat-sidebar" :class="{ 'is-open': sidebarOpen }" aria-label="諮詢紀錄">
+    <div class="sidebar-heading">
+      <strong>諮詢紀錄</strong>
+      <button class="btn btn-sm btn-light d-lg-none" @click="sidebarOpen = false" aria-label="關閉諮詢紀錄">關閉</button>
+    </div>
+    <button class="btn btn-care w-100 mb-3" @click="createConversation">新增諮詢</button>
+    <div v-if="isHistoryLoading" class="text-secondary" role="status">讀取紀錄中...</div>
+    <div v-for="item in conversations" :key="item.id" class="conversation-item"
+         :class="{ active: item.id === activeConversationId }">
+      <button class="conversation-link" @click="openConversation(item.id)">
+        <span>[[ item.title ]]</span><small>[[ formatDate(item.updatedAt) ]]</small>
+      </button>
+      <div class="conversation-actions" role="group" aria-label="諮詢紀錄操作">
+        <button type="button" class="conversation-action" @click.stop="renameConversation(item)" :aria-label="`修改 ${item.title}`">改</button>
+        <button type="button" class="conversation-action danger" @click.stop="deleteConversation(item)" :aria-label="`刪除 ${item.title}`">刪</button>
+      </div>
+    </div>
+  </aside>
+  <section class="chat-main">
+    <header class="chat-header">
+      <button class="btn btn-outline-care d-lg-none" @click="sidebarOpen = true">紀錄</button>
+      <div><strong>長照 3.0 資訊導引</strong><small>以官方資料整理照護問題與下一步方向</small></div>
+    </header>
+    <div class="message-list" ref="messageList" aria-live="polite">
+      <div v-if="messages.length === 0" class="chat-welcome">
+        <span class="welcome-mark" aria-hidden="true">M</span>
+        <h1>今天想先釐清哪一個照護問題？</h1>
+        <p>可以描述家人狀況、想申請的服務、補助疑問或需要聯絡的資源。</p>
+        <div class="prompt-grid">
+          <button v-for="prompt in prompts" :key="prompt" @click="draft = prompt">[[ prompt ]]</button>
+        </div>
+      </div>
+      <article v-for="message in messages" :key="message.id" class="message-row" :class="message.role">
+        <div v-if="message.role === 'assistant'" class="message-avatar" aria-hidden="true">M</div>
+        <div class="message-bubble">
+          <div v-if="message.role === 'assistant'" class="assistant-content">
+            <template v-for="(block, index) in formatAssistantContent(message.content)" :key="`${message.id}-${index}`">
+              <h3 v-if="block.type === 'heading'" class="assistant-heading">[[ block.text ]]</h3>
+              <p v-else :class="['assistant-text', { 'assistant-list-item': block.type === 'item' }]">[[ block.text ]]</p>
+            </template>
+          </div>
+          <p v-else>[[ message.content ]]</p>
+          <div v-if="message.nextSteps && message.nextSteps.length" class="next-steps">
+            <strong>下一步</strong>
+            <a v-for="step in message.nextSteps" :key="step.target" class="btn btn-sm btn-outline-care" :href="step.target" target="_blank" rel="noopener noreferrer">[[ step.label ]]</a>
+          </div>
+          <details v-if="message.citations && message.citations.length" class="citations">
+            <summary>參考來源（[[ message.citations.length ]]）</summary>
+            <a v-for="citation in message.citations" :key="citation.url" :href="citation.url" target="_blank" rel="noopener noreferrer">[[ citation.title ]]</a>
+          </details>
+        </div>
+        <div v-if="message.role === 'user'" class="message-avatar" aria-hidden="true">你</div>
+      </article>
+      <div v-if="isSending" class="message-row assistant" role="status"><div class="message-avatar">M</div><div class="message-bubble typing">正在整理官方資料與回答...</div></div>
+    </div>
+    <div class="chat-composer-wrap">
+      <div v-if="speechNotice" class="speech-notice" role="status">[[ speechNotice ]]</div>
+      <form class="chat-composer" @submit.prevent="sendMessage">
+        <textarea v-model="draft" rows="1" maxlength="2000" placeholder="輸入長照問題..." aria-label="輸入長照問題" @keydown.enter.exact.prevent="sendMessage"></textarea>
+        <button v-if="speechSupported" type="button" class="icon-button" @click="toggleSpeech" :aria-pressed="isListening" aria-label="使用語音輸入">[[ isListening ? '停止' : '語音' ]]</button>
+        <button class="btn btn-care" :disabled="isSending || !draft.trim()">送出</button>
+      </form>
+      <p>MyCare 提供資訊導引；緊急狀況或個案資格判定請洽 1966 或地方照管中心。</p>
+    </div>
+  </section>
+</div>
+{% endblock %}
+{% block scripts %}<script src="{{ url_for('static', filename='js/pages/chat.js') }}"></script>{% endblock %}

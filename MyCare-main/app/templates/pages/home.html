@@ -1,0 +1,61 @@
+{% extends "layouts/base.html" %}
+{% block title %}MyCare 長照 3.0 智能資訊導引{% endblock %}
+{% block styles %}<link rel="stylesheet" href="{{ url_for('static', filename='css/pages/home.css') }}">{% endblock %}
+{% block content %}
+<section class="home-hero" aria-labelledby="homeHeroTitle">
+  <div class="hero-photo-wrap">
+    <img class="hero-photo" src="{{ url_for('static', filename='images/healthcare-hero.png') }}" alt="照護專業人員與家屬討論長照服務">
+    <div class="container hero-overlay">
+      <div class="hero-copy-panel">
+        <p class="eyebrow">長照 3.0 資訊導引</p>
+        <h1 id="homeHeroTitle">讓照護選擇<br>更清楚、更安心</h1>
+        <p class="hero-lead">MyCare 協助你整理長照政策、服務資格、申請方向與官方資源，陪你把複雜資訊轉成下一步行動。</p>
+        <div class="hero-status-card" aria-label="服務特色">
+          <span>官方資料導向</span>
+          <strong>1966 與長照資源</strong>
+        </div>
+        <div class="hero-actions">
+          <a class="btn btn-care btn-lg" href="{{ url_for('public.chat') }}">開始諮詢</a>
+          <a class="btn btn-outline-care btn-lg" href="{{ url_for('public.about') }}">了解服務方式</a>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="section-space service-band">
+  <div class="container">
+    <div class="section-heading">
+      <p class="eyebrow">如何協助你</p>
+      <h2>從疑問到申請，整理照護決策需要的資訊</h2>
+    </div>
+    <div class="row g-4 mt-2">
+      {% for number, title, copy in [
+        ('01', '釐清需求', '用自然語言描述家庭狀況、照護困難或想了解的服務，快速建立問題脈絡。'),
+        ('02', '對照政策', '根據長照 3.0 與官方資源，整理服務內容、申請方向與可追蹤的依據。'),
+        ('03', '形成下一步', '提供 1966、地方資源與可行動的建議，讓家屬知道接下來可以怎麼做。')
+      ] %}
+      <div class="col-md-4">
+        <article class="step-card h-100">
+          <span class="step-number">{{ number }}</span>
+          <h3>{{ title }}</h3>
+          <p>{{ copy }}</p>
+        </article>
+      </div>
+      {% endfor %}
+    </div>
+  </div>
+</section>
+
+<section class="section-space pt-0">
+  <div class="container">
+    <div class="notice-panel">
+      <div>
+        <p class="eyebrow">資訊安全與限制</p>
+        <h2>MyCare 是資訊導引，<br>不取代專業判斷</h2>
+      </div>
+      <p>系統以本機資料與官方來源為基礎整理答案。遇到緊急狀況、醫療判斷或個案資格認定時，請立即聯繫 1966、地方照管中心或專業人員。</p>
+    </div>
+  </div>
+</section>
+{% endblock %}

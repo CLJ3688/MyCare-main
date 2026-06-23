@@ -1,0 +1,14 @@
+.env
+.venv/
+.venv-macos/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.coverage
+htmlcov/
+instance/
+server.stdout.log
+server.stderr.log
+chat-layout-test/
+chat-layout*.png
+.test-tmp/

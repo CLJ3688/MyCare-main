@@ -1,0 +1,70 @@
+{% extends "layouts/base.html" %}
+{% block title %}{{ '登入' if mode == 'login' else '建立帳號' }}｜MyCare{% endblock %}
+{% block content %}
+<section class="auth-section">
+  <div class="container auth-layout" id="auth-app" data-mode="{{ mode }}">
+    <aside class="auth-intro">
+      <span class="auth-intro-mark" aria-hidden="true">M</span>
+      <p class="eyebrow">MyCare 長照資訊導引</p>
+      <h1>{{ '回到你的照護諮詢紀錄' if mode == 'login' else '建立一個安心整理照護問題的空間' }}</h1>
+      <p>{{ '登入後可以繼續查看諮詢紀錄、保存家庭照護問題與後續追蹤方向。' if mode == 'login' else '用帳號保存諮詢紀錄、個人資料與照護問題，讓每一次查詢都能接續前一次脈絡。' }}</p>
+      <ul class="auth-benefits">
+        <li>保存照護諮詢與官方來源</li>
+        <li>集中整理家庭照護問題</li>
+        <li>可匯出自己的帳號資料</li>
+      </ul>
+    </aside>
+    <div class="auth-card">
+      <p class="eyebrow">{{ '會員登入' if mode == 'login' else '新帳號註冊' }}</p>
+      <h2>{{ '登入 MyCare' if mode == 'login' else '建立帳號' }}</h2>
+      <p class="auth-card-lead">{{ '請輸入帳號密碼繼續使用。' if mode == 'login' else '只需要基本資料即可開始使用。' }}</p>
+      <form @submit.prevent="submit" novalidate aria-label="{{ '登入表單' if mode == 'login' else '註冊表單' }}">
+        <div v-if="mode === 'register'" class="mb-3">
+          <label class="form-label" for="displayName">姓名或暱稱</label>
+          <input class="form-control" id="displayName" v-model.trim="form.displayName" autocomplete="name" :aria-invalid="Boolean(errors.displayName)">
+          <div class="invalid-feedback d-block" v-if="errors.displayName">[[ errors.displayName[0] ]]</div>
+        </div>
+        <div class="mb-3">
+          <label class="form-label" for="email">電子郵件</label>
+          <input class="form-control" id="email" type="email" v-model.trim="form.email" autocomplete="email" :aria-invalid="Boolean(errors.email)" required>
+          <div class="invalid-feedback d-block" v-if="errors.email">[[ errors.email[0] ]]</div>
+        </div>
+        <div class="mb-3">
+          <label class="form-label" for="password">密碼</label>
+          <input class="form-control" id="password" type="password" v-model="form.password" :autocomplete="mode === 'login' ? 'current-password' : 'new-password'" :aria-invalid="Boolean(errors.password)" required>
+          <div class="form-text" v-if="mode === 'register'">至少 10 個字元，建議混合英文與數字。</div>
+          <div class="invalid-feedback d-block" v-if="errors.password">[[ errors.password[0] ]]</div>
+        </div>
+        <div v-if="mode === 'register'" class="mb-3">
+          <label class="form-label" for="confirmPassword">確認密碼</label>
+          <input class="form-control" id="confirmPassword" type="password"
+                 v-model="form.confirmPassword" autocomplete="new-password"
+                 :aria-invalid="Boolean(errors.confirmPassword)" required>
+          <div class="invalid-feedback d-block" v-if="errors.confirmPassword">[[ errors.confirmPassword[0] ]]</div>
+        </div>
+        <div v-if="mode === 'register'" class="mb-4">
+          <label class="form-label" for="phone">電話</label>
+          <input class="form-control" id="phone" v-model.trim="form.phone" autocomplete="tel">
+        </div>
+        <div v-if="mode === 'register'" class="form-check mb-4">
+          <input class="form-check-input" id="privacyConsent" type="checkbox"
+                 v-model="form.privacyConsent" :aria-invalid="Boolean(errors.privacyConsent)">
+          <label class="form-check-label" for="privacyConsent">
+            我已閱讀並同意 <a href="/privacy" target="_blank">隱私權政策</a> 與 <a href="/terms" target="_blank">使用條款</a>
+          </label>
+          <div class="invalid-feedback d-block" v-if="errors.privacyConsent">[[ errors.privacyConsent[0] ]]</div>
+        </div>
+        <button class="btn btn-care btn-lg w-100" :disabled="isLoading">
+          <span v-if="isLoading" class="spinner-border spinner-border-sm me-2" aria-hidden="true"></span>
+          [[ isLoading ? '處理中' : (mode === 'login' ? '登入' : '建立帳號') ]]
+        </button>
+      </form>
+      <p class="auth-switch">
+        <span v-if="mode === 'login'">還沒有帳號？ <a href="/register">建立帳號</a></span>
+        <span v-else>已經有帳號？ <a href="/login">前往登入</a></span>
+      </p>
+    </div>
+  </div>
+</section>
+{% endblock %}
+{% block scripts %}<script src="{{ url_for('static', filename='js/pages/auth.js') }}"></script>{% endblock %}

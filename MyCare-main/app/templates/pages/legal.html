@@ -1,0 +1,32 @@
+{% extends "layouts/base.html" %}
+{% block title %}{{ '隱私權政策' if page == 'privacy' else '使用條款' }}｜MyCare{% endblock %}
+{% block content %}
+<section class="page-hero">
+  <div class="container">
+    <div class="page-hero-card">
+      <p class="eyebrow">MyCare</p>
+      <h1>{{ '隱私權政策' if page == 'privacy' else '使用條款' }}</h1>
+      <p>我們以清楚、必要、可控的原則處理帳號與諮詢資料。</p>
+    </div>
+  </div>
+</section>
+<section class="section-space">
+  <div class="container narrow legal-copy">
+  {% if page == 'privacy' %}
+    <h2>資料蒐集</h2>
+    <p>MyCare 會保存帳號、個人設定與諮詢紀錄，用於登入、提供服務與改善使用體驗。</p>
+    <h2>資料使用</h2>
+    <p>系統僅在服務所需範圍內使用資料，不會將個人照護內容作為未經同意的外部用途。</p>
+    <h2>資料控制</h2>
+    <p>你可以在個人資料頁更新基本資料，並匯出自己的資料留存。</p>
+  {% else %}
+    <h2>資訊性質</h2>
+    <p>MyCare 提供長照政策與資源導引，不構成醫療診斷、法律意見或主管機關的正式核定。</p>
+    <h2>使用責任</h2>
+    <p>請勿輸入他人敏感資料，除非你已取得適當授權並確定該資訊對諮詢必要。</p>
+    <h2>外部資源</h2>
+    <p>連往官方或外部網站的內容，應以該網站最新公告與規範為準。</p>
+  {% endif %}
+  </div>
+</section>
+{% endblock %}

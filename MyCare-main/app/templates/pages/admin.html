@@ -1,0 +1,155 @@
+{% extends "layouts/base.html" %}
+{% block title %}管理後台｜MyCare{% endblock %}
+{% block content %}
+<section class="section-space admin-workspace">
+  <div class="container" id="admin-app">
+    <div class="admin-heading">
+      <div>
+        <p class="eyebrow">即時概覽</p>
+        <h1>服務使用狀態</h1>
+      </div>
+      <div class="admin-actions">
+        <button class="btn btn-outline-care" type="button" @click="loadAll" :disabled="isLoading">
+          [[ isLoading ? '整理中' : '重新整理' ]]
+        </button>
+        <button v-if="selectedMetric === 'knowledge'" class="btn btn-care" type="button" @click="startCreateKnowledge">新增知識</button>
+      </div>
+    </div>
+
+    <div class="row g-3 mt-3" aria-live="polite">
+      <div v-for="card in cards" :key="card.key" class="col-6 col-lg-2">
+        <button class="metric-card metric-button w-100" type="button"
+                :class="{ active: selectedMetric === card.key }"
+                @click="selectMetric(card.key)">
+          <span>[[ card.label ]]</span>
+          <strong>[[ card.value ]]</strong>
+        </button>
+      </div>
+    </div>
+
+    <section class="surface-card mt-4 admin-detail-panel">
+      <div class="panel-heading">
+        <div>
+          <p class="eyebrow">詳細資料</p>
+          <h2>[[ detail.title || '選擇上方卡片查看明細' ]]</h2>
+        </div>
+      </div>
+      <div v-if="detail.rows && detail.rows.length" class="table-responsive">
+        <table class="table align-middle admin-table">
+          <thead>
+            <tr><th v-for="column in detail.columns" :key="column">[[ column ]]</th></tr>
+          </thead>
+          <tbody>
+            <tr v-for="(row, rowIndex) in detail.rows" :key="rowIndex">
+              <td v-for="(cell, cellIndex) in row" :key="cellIndex">[[ formatCell(cell) ]]</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+      <p v-else class="text-muted mb-0">目前沒有可顯示的明細。</p>
+    </section>
+
+    <section v-if="selectedMetric === 'knowledge'" class="admin-knowledge mt-4">
+      <div class="surface-card knowledge-overview">
+        <div class="panel-heading">
+          <div>
+            <p class="eyebrow">知識庫管理</p>
+            <h2>內容狀態</h2>
+          </div>
+          <button class="btn btn-outline-care" type="button" @click="loadKnowledge">更新列表</button>
+        </div>
+        <div class="status-bars" aria-label="知識庫狀態分布">
+          <button v-for="item in knowledgeStatusBars" :key="item.status" class="status-bar-row"
+                  type="button" @click="filterStatus = item.status">
+            <span>[[ item.label ]]</span>
+            <div class="status-bar-track">
+              <i :style="{ width: item.percent + '%' }"></i>
+            </div>
+            <strong>[[ item.count ]]</strong>
+          </button>
+        </div>
+        <div class="knowledge-toolbar">
+          <input class="form-control" v-model="knowledgeQuery" type="search" placeholder="搜尋主題、標題或來源">
+          <select class="form-select" v-model="filterStatus" aria-label="篩選狀態">
+            <option value="">全部狀態</option>
+            <option value="published">已發布</option>
+            <option value="draft">草稿</option>
+            <option value="archived">已封存</option>
+          </select>
+        </div>
+        <div class="knowledge-list" role="list">
+          <button v-for="item in filteredKnowledge" :key="item.id"
+                  class="knowledge-item" type="button" role="listitem"
+                  :class="{ active: selectedKnowledge?.id === item.id }"
+                  @click="openKnowledge(item.id)">
+            <span class="status-dot" :class="item.status"></span>
+            <span>
+              <strong>[[ item.title ]]</strong>
+              <small>[[ item.topic ]] · v[[ item.latestVersion || '-' ]] · [[ item.sourceName ]]</small>
+            </span>
+          </button>
+        </div>
+      </div>
+
+      <div class="surface-card knowledge-editor">
+        <div class="panel-heading">
+          <div>
+            <p class="eyebrow">內容編輯</p>
+            <h2>[[ form.id ? '編輯知識' : '新增知識' ]]</h2>
+          </div>
+          <span v-if="form.status" class="status-pill" :class="form.status">[[ statusLabel(form.status) ]]</span>
+        </div>
+        <form class="admin-form" @submit.prevent="saveKnowledge">
+          <div class="row g-3">
+            <div class="col-md-6">
+              <label class="form-label">主題</label>
+              <input class="form-control" v-model.trim="form.topic" required>
+            </div>
+            <div class="col-md-6">
+              <label class="form-label">Slug</label>
+              <input class="form-control" v-model.trim="form.slug" required>
+            </div>
+            <div class="col-12">
+              <label class="form-label">標題</label>
+              <input class="form-control" v-model.trim="form.title" required>
+            </div>
+            <div class="col-12">
+              <label class="form-label">內容</label>
+              <textarea class="form-control" rows="7" v-model.trim="form.content" required></textarea>
+            </div>
+            <div class="col-md-6">
+              <label class="form-label">來源名稱</label>
+              <input class="form-control" v-model.trim="form.sourceName" required>
+            </div>
+            <div class="col-md-6">
+              <label class="form-label">來源網址</label>
+              <input class="form-control" type="url" v-model.trim="form.sourceUrl" required>
+            </div>
+            <div class="col-md-4">
+              <label class="form-label">發布單位</label>
+              <input class="form-control" v-model.trim="form.issuingAuthority" required>
+            </div>
+            <div class="col-md-4">
+              <label class="form-label">生效日</label>
+              <input class="form-control" type="date" v-model="form.effectiveFrom" required>
+            </div>
+            <div class="col-md-4">
+              <label class="form-label">狀態</label>
+              <select class="form-select" v-model="form.status">
+                <option value="published">已發布</option>
+                <option value="draft">草稿</option>
+                <option value="archived">已封存</option>
+              </select>
+            </div>
+          </div>
+          <div class="editor-actions">
+            <button class="btn btn-care" type="submit" :disabled="isSaving">[[ isSaving ? '儲存中' : '儲存知識' ]]</button>
+            <button class="btn btn-outline-care" type="button" @click="startCreateKnowledge">清空新增</button>
+          </div>
+        </form>
+      </div>
+    </section>
+  </div>
+</section>
+{% endblock %}
+{% block scripts %}<script src="{{ url_for('static', filename='js/pages/admin.js') }}"></script>{% endblock %}

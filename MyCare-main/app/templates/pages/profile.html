@@ -1,0 +1,82 @@
+{% extends "layouts/base.html" %}
+{% block title %}個人資料・MyCare{% endblock %}
+{% block content %}
+<section class="page-hero">
+  <div class="container">
+    <div class="page-hero-card">
+      <p class="eyebrow">帳戶管理</p>
+      <h1>個人資料</h1>
+      <p>管理你的基本資料、聯絡方式與帳戶安全設定。</p>
+    </div>
+  </div>
+</section>
+<section class="section-space">
+  <div class="container narrow" id="profile-app">
+    <div class="d-grid gap-4">
+      <form class="surface-card" @submit.prevent="save">
+        <h2 class="h5 mb-4">基本資料</h2>
+        <div class="mb-3">
+          <label class="form-label" for="profileName">姓名或暱稱</label>
+          <input id="profileName" class="form-control" v-model.trim="profile.displayName" required>
+        </div>
+        <div class="mb-3">
+          <label class="form-label" for="profileEmail">電子郵件</label>
+          <input id="profileEmail" class="form-control" :value="profile.email" disabled>
+        </div>
+        <div class="mb-4">
+          <label class="form-label" for="profilePhone">電話</label>
+          <input id="profilePhone" class="form-control" v-model.trim="profile.phone">
+        </div>
+        <div class="d-flex flex-column flex-sm-row gap-2">
+          <button class="btn btn-care" :disabled="isSaving">[[ isSaving ? '儲存中...' : '儲存變更' ]]</button>
+          <button type="button" class="btn btn-outline-care" @click="exportData">匯出我的資料</button>
+        </div>
+      </form>
+
+      <form class="surface-card" @submit.prevent="changePassword" autocomplete="off">
+        <h2 class="h5 mb-4">修改密碼</h2>
+        <div class="mb-3">
+          <label class="form-label" for="currentPassword">目前密碼</label>
+          <input
+            id="currentPassword"
+            class="form-control"
+            type="password"
+            v-model="passwordForm.currentPassword"
+            autocomplete="current-password"
+            required
+          >
+        </div>
+        <div class="mb-3">
+          <label class="form-label" for="newPassword">新密碼</label>
+          <input
+            id="newPassword"
+            class="form-control"
+            type="password"
+            v-model="passwordForm.newPassword"
+            autocomplete="new-password"
+            minlength="10"
+            required
+          >
+          <div class="form-text">至少 10 個字元，並包含數字。</div>
+        </div>
+        <div class="mb-4">
+          <label class="form-label" for="confirmPassword">確認新密碼</label>
+          <input
+            id="confirmPassword"
+            class="form-control"
+            type="password"
+            v-model="passwordForm.confirmPassword"
+            autocomplete="new-password"
+            minlength="10"
+            required
+          >
+        </div>
+        <button class="btn btn-care" :disabled="isChangingPassword">
+          [[ isChangingPassword ? '更新中...' : '更新密碼' ]]
+        </button>
+      </form>
+    </div>
+  </div>
+</section>
+{% endblock %}
+{% block scripts %}<script src="{{ url_for('static', filename='js/pages/profile.js') }}"></script>{% endblock %}
